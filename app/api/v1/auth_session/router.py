@@ -8,7 +8,7 @@ from app.model.models import User
 from app.service.auth import service
 from app.service.auth.schema import LoginRequest, SignupRequest, UserResponse
 
-AUTH_ROUTER = APIRouter(prefix="/api/v1/auth", tags=["auth"])
+AUTH_SESSION_ROUTER = APIRouter(prefix="/api/v1/auth_session", tags=["auth_session"])
 
 COOKIE_NAME = "session_id"
 
@@ -26,7 +26,7 @@ def current_user(db: DbSession, token: SessionToken = None) -> User:
 CurrentUser = Annotated[User, Depends(current_user)]
 
 
-@AUTH_ROUTER.post(
+@AUTH_SESSION_ROUTER.post(
     "/signup", response_model=UserResponse, status_code=status.HTTP_201_CREATED
 )
 def signup(data: SignupRequest, db: DbSession) -> User:
@@ -38,7 +38,7 @@ def signup(data: SignupRequest, db: DbSession) -> User:
         ) from exc
 
 
-@AUTH_ROUTER.post("/login", response_model=UserResponse)
+@AUTH_SESSION_ROUTER.post("/login", response_model=UserResponse)
 def login(data: LoginRequest, response: Response, db: DbSession) -> User:
     try:
         user, token = service.login(db, data)
@@ -56,13 +56,13 @@ def login(data: LoginRequest, response: Response, db: DbSession) -> User:
     return user
 
 
-@AUTH_ROUTER.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+@AUTH_SESSION_ROUTER.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 def logout(response: Response, db: DbSession, token: SessionToken = None) -> None:
     if token is not None:
         service.logout(db, token)
     response.delete_cookie(COOKIE_NAME)
 
 
-@AUTH_ROUTER.get("/me", response_model=UserResponse)
+@AUTH_SESSION_ROUTER.get("/me", response_model=UserResponse)
 def me(user: CurrentUser) -> User:
     return user
