@@ -43,6 +43,22 @@ class DroughtAssessment(Base):
     assessed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+class RainArchive(Base):
+    """One row = one district, one day of rain from Open-Meteo's archive.
+
+    Covers 1991 to yesterday. History and drought baselines are computed from
+    this table, so each day is fetched from Open-Meteo once.
+    """
+
+    __tablename__ = "rain_archive"
+    __table_args__ = (UniqueConstraint("district", "day"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    district: Mapped[str] = mapped_column(String(32))
+    day: Mapped[date]
+    precipitation_mm: Mapped[float | None] = mapped_column(Float)
+
+
 class ApiCall(Base):
     """One row = one HTTP request to an external API."""
 

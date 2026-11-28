@@ -7,7 +7,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     NAME: str
-    
+
     POSTGRES_USER: str
     POSTGRES_PASSWORD: str
     POSTGRES_DB: str
@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     POSTGRES_PORT: int = 5432
 
     OPEN_METEO_URL: str = "https://api.open-meteo.com/v1/forecast"
+    OPEN_METEO_ARCHIVE_URL: str = "https://archive-api.open-meteo.com/v1/archive"
     RAIN_WATCH_MM: float = 50
     RAIN_WARNING_MM: float = 100
 

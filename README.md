@@ -5,9 +5,11 @@
 ```bash
 cp .env.example .env                       # set POSTGRES_PASSWORD
 docker compose up -d --wait db             # Postgres + PostGIS on localhost:5432
-uv sync
+python -m venv .venv && source .venv/bin/activate
+pip install -e . && pip install --group dev
 alembic upgrade head
-python -m app.jobs.refresh_rainfall        # fetch + store rain (run daily)
+python -m app.jobs.load_rain_archive       # once: rain since 1991 (~2 min per district)
+python -m app.jobs.refresh_rainfall        # fetch + store recent rain (run daily)
 uvicorn app.main:app --reload
 curl localhost:8000/api/v1/hazards/rainfall/gasabo
 ```
