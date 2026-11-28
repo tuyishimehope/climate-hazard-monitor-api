@@ -7,8 +7,9 @@ from app.api.v1.auth_tokens.router import AUTH_TOKENS_ROUTER
 from app.api.v1.drought.router import DROUGHT_ROUTER
 from app.api.v1.rainfall.router import RAINFALL_ROUTER
 from app.core.docs import register_docs
+from app.core.config import settings
 
-app = FastAPI(title="disaster management system", docs_url=None)
+app = FastAPI(title=settings.NAME, docs_url=None)
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 register_docs(app)

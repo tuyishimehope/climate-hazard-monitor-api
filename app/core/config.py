@@ -6,6 +6,8 @@ from sqlalchemy import URL
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
+    NAME: str
+    
     POSTGRES_USER: str
     POSTGRES_PASSWORD: str
     POSTGRES_DB: str
