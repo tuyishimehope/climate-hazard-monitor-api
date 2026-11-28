@@ -1,5 +1,6 @@
 """The rule. Pure functions: no database, no network, no clock. Easy to test."""
 
+from collections.abc import Mapping
 from datetime import date, timedelta
 from enum import StrEnum
 
@@ -16,7 +17,7 @@ def window_days(today: date, n: int) -> list[date]:
     return [today - timedelta(days=i) for i in range(1, n + 1)]
 
 
-def rain_total(by_day: dict[date, float | None], days: list[date]) -> float | None:
+def rain_total(by_day: Mapping[date, float | None], days: list[date]) -> float | None:
     """Sum rain over `days`. If any day is missing, return None (never guess)."""
     values = [by_day.get(d) for d in days]
     if any(v is None for v in values):

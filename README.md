@@ -33,6 +33,12 @@ New migration: `alembic revision --autogenerate --rev-id v2 -m "describe change"
 Rain total of the last 3 full days. Thresholds (`RAIN_WATCH_MM`, `RAIN_WARNING_MM`)
 are uncalibrated placeholders.
 
+## Drought level
+
+The last 30 days of rain ranked against the same 30 days in 1991-2020: warning when at
+most 10% of those years were as dry, watch at most 20%. No drought is flagged when a
+normal year gets under 20 mm in that window (dry season). Rule: `specs/drought.md`.
+
 ## Open-Meteo usage
 
 Every Open-Meteo request is logged to `api_calls` with its weight (requests over

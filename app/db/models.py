@@ -1,7 +1,6 @@
 from app.db.base import Base
 from app.model.models import (
     ApiCall,
-    DroughtAssessment,
     RainArchive,
     RainObservation,
     RefreshToken,
@@ -12,7 +11,6 @@ from app.model.models import (
 __all__ = [
     "ApiCall",
     "Base",
-    "DroughtAssessment",
     "RainArchive",
     "RainObservation",
     "RefreshToken",

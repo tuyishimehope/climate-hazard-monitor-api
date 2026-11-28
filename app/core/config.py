@@ -19,6 +19,12 @@ class Settings(BaseSettings):
     RAIN_WATCH_MM: float = 50
     RAIN_WARNING_MM: float = 100
 
+    # Drought: share of 1991-2020 years that were as dry or drier (in %).
+    DROUGHT_WATCH_PERCENTILE: float = 20
+    DROUGHT_WARNING_PERCENTILE: float = 10
+    # A normal 30-day window below this is the dry season: no drought flagged.
+    DROUGHT_DRY_SEASON_MM: float = 20
+
     OPEN_METEO_DAILY_LIMIT: int = 10_000
     OPEN_METEO_MONTHLY_LIMIT: int = 300_000
     OPEN_METEO_DAILY_BUDGET: float = 8_000

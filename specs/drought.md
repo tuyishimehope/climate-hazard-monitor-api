@@ -1,8 +1,20 @@
-1. Drought = a long period with much less rain than normal.
-2. Add the rain of the 30 full days before today.
-   Total <= 20 mm -> drought. Any day missing -> unknown. (20 mm uncalibrated)
-3. https://api.open-meteo.com/v1/forecast?latitude=-1.7938&longitude=30.1406
-   &daily=precipitation_sum&timezone=Africa/Kigali&past_days=30&forecast_days=1
-4. WINDOW_DAYS = 30, DROUGHT_MM = 20
-   Keep only the 30 days before today. Ignore today.
-   Reuse window_days and rain_total from F1. New: classify uses <=.
+1. Drought = a long period with much less rain than normal *for this place and time of year*.
+   A fixed amount doesn't work: in the dry season (about June-August) little rain is normal,
+   so "<= 20 mm in 30 days" flagged a drought every year.
+2. Window: the 30 days ending on the assessed day (current status: ending yesterday).
+   Any day missing -> unknown.
+3. Baseline: the same 30 days in each year of 1991-2020 (WMO standard climate period).
+   percentile = share of baseline years that were as dry or drier (ties count as "as dry").
+   normal = median of the baseline totals. Fewer than 25 complete years -> unknown.
+4. Levels (settings, uncalibrated):
+   normal < DROUGHT_DRY_SEASON_MM (20)            -> normal (dry season)
+   percentile <= DROUGHT_WARNING_PERCENTILE (10)  -> warning
+   percentile <= DROUGHT_WATCH_PERCENTILE (20)    -> watch
+   otherwise                                      -> normal
+5. Data: daily rain per district in table rain_archive, from
+   https://archive-api.open-meteo.com/v1/archive?latitude=-1.87&longitude=30.13
+   &start_date=1991-01-01&end_date=1991-12-31&daily=precipitation_sum&timezone=Africa/Kigali
+   Loaded once (python -m app.jobs.load_rain_archive), then topped up on request.
+   The last 7 days are re-fetched: the archive revises recent days.
+6. Endpoint (public):
+   GET /api/v1/hazards/drought/{district}
