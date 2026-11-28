@@ -1,3 +1,4 @@
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
@@ -19,7 +20,10 @@ class Settings(BaseSettings):
     OPEN_METEO_MONTHLY_LIMIT: int = 300_000
     OPEN_METEO_DAILY_BUDGET: float = 8_000
 
-    SECRET_KEY: str
+    # Signs JWT access tokens. HS256 needs at least 32 random bytes.
+    SECRET_KEY: SecretStr = Field(min_length=32)
+    ACCESS_TOKEN_TTL_MINUTES: int = 15
+    REFRESH_TOKEN_TTL_DAYS: int = 7
 
     @property
     def database_url(self) -> URL:
