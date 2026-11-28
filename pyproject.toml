@@ -12,6 +12,7 @@
 #
 #   With plain pip (pip >= 25.1 is required for --group):
 #     python -m venv .venv && source .venv/bin/activate
+#     pip install -e .             # install the app + runtime deps
 #     pip install --group dev      # install the dev tooling
 #
 # Common tasks
@@ -67,13 +68,19 @@ dev = [
     "pytest", # test runner
 ]
 
-# NOTE: No [build-system] table is declared, so this project is treated as an
-# application rather than an installable library. If you later want to build
-# a wheel or `pip install -e .`, add for example:
-#
-#   [build-system]
-#   requires = ["hatchling"]
-#   build-backend = "hatchling.build"
+# -----------------------------------------------------------------------------
+# Build system (PEP 517 / PEP 518)
+# Lets pip install the project and its runtime dependencies:
+#   pip install -e .               # editable install of the `app` package
+# -----------------------------------------------------------------------------
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# Only `app` is the importable package; alembic/, static/, specs/ and tests/
+# stay in the repo but are not packaged.
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
 
 
 # =============================================================================
