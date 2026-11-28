@@ -49,13 +49,23 @@ def signup(db: Session, data: SignupRequest) -> User:
         raise EmailTakenError from exc
 
 
-def login(db: Session, data: LoginRequest) -> tuple[User, str]:
-    user = crud.get_user_by_email(db, normalize_email(data.email))
+def authenticate(db: Session, email: str, password: str) -> User:
+    """Return the user these credentials belong to.
+
+    Raises InvalidCredentialsError otherwise. Unknown emails still run a hash
+    check, so response time doesn't reveal which emails are registered.
+    """
+    user = crud.get_user_by_email(db, normalize_email(email))
     if user is None:
-        hasher.verify(data.password, DUMMY_HASH)
+        hasher.verify(password, DUMMY_HASH)
         raise InvalidCredentialsError
-    if not hasher.verify(data.password, user.password_hash):
+    if not hasher.verify(password, user.password_hash):
         raise InvalidCredentialsError
+    return user
+
+
+def login(db: Session, data: LoginRequest) -> tuple[User, str]:
+    user = authenticate(db, data.email, data.password)
 
     token = secrets.token_urlsafe(32)
     crud.create_user_session(
