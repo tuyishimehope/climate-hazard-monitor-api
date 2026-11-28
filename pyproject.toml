@@ -51,6 +51,8 @@ dependencies = [
     "uvicorn",
     "pwdlib[argon2]",
     "email-validator",
+    "pyjwt>=2.10",
+    "python-multipart", # required by OAuth2PasswordRequestForm
 ]
 
 
