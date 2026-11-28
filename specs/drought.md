@@ -16,5 +16,7 @@
    &start_date=1991-01-01&end_date=1991-12-31&daily=precipitation_sum&timezone=Africa/Kigali
    Loaded once (python -m app.jobs.load_rain_archive), then topped up on request.
    The last 7 days are re-fetched: the archive revises recent days.
-6. Endpoint (public):
+6. Endpoints (public):
    GET /api/v1/hazards/drought/{district}
+   GET /api/v1/hazards/drought/{district}/history?start=2026-01-01&end=2026-03-31
+   History: default last 90 days, max 366 days per request, start >= 1991-01-01.

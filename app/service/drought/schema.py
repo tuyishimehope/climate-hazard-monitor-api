@@ -27,3 +27,7 @@ class DroughtReport(BaseModel):
 
 class DroughtStatus(DroughtReport, DroughtDay):
     pass
+
+
+class DroughtHistory(DroughtReport):
+    days: list[DroughtDay]

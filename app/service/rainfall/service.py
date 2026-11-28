@@ -7,10 +7,11 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.model.models import RainObservation
+from app.service.rain_archive import service as archive
 from app.service.rainfall import risk
 from app.service.rainfall.client import fetch_daily_rain
 from app.service.rainfall.districts import DISTRICTS
-from app.service.rainfall.schema import RainfallHazard
+from app.service.rainfall.schema import RainfallDay, RainfallHazard, RainfallHistory
 
 log = logging.getLogger(__name__)
 
@@ -92,4 +93,39 @@ def get_hazard(session: Session, district: str, now: datetime) -> RainfallHazard
         data_updated_at=last_fetch,
         data_outdated=(now - last_fetch) > STALE_AFTER,
         disclaimer=DISCLAIMER,
+    )
+
+
+async def get_history(
+    session: Session,
+    district: str,
+    start: date,
+    end: date,
+    now: datetime,
+    client: httpx.AsyncClient | None = None,
+) -> RainfallHistory:
+    """Daily rain and level from the archive. Each day's window ends on that day."""
+    data_until = await archive.top_up(session, district, archive.yesterday(now), client)
+    rain = archive.read(session, district)
+    watch, warning = settings.RAIN_WATCH_MM, settings.RAIN_WARNING_MM
+
+    days = []
+    for i in range((end - start).days + 1):
+        day = start + timedelta(days=i)
+        window = [day - timedelta(days=n) for n in range(WINDOW_DAYS)]
+        total = risk.rain_total(rain, window)
+        days.append(
+            RainfallDay(
+                day=day,
+                rain_mm=rain.get(day),
+                rain_total_mm=total,
+                level=risk.classify(total, watch, warning),
+            )
+        )
+    return RainfallHistory(
+        district=district,
+        rule=risk.rule_text(WINDOW_DAYS, watch, warning),
+        disclaimer=DISCLAIMER,
+        data_until=data_until,
+        days=days,
     )

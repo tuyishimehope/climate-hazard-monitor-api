@@ -1,6 +1,6 @@
-"""Public hazard endpoints, computed from the rain archive."""
+"""Public endpoints for current drought and the history of both hazards."""
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from sqlalchemy import insert, update
@@ -49,6 +49,65 @@ def test_dry_month_in_the_wet_pattern_is_a_drought_warning(client, archive):
     assert body["percentile"] == 0.0
     assert body["day"] == body["data_until"] == YESTERDAY.isoformat()
     assert "1991-2020" in body["rule"]
+
+
+def test_drought_history_has_one_entry_per_day(client, archive):
+    response = client.get(
+        f"/api/v1/hazards/drought/{DISTRICT}/history",
+        params={"start": "2024-03-01", "end": "2024-03-31"},
+    )
+
+    days = response.json()["days"]
+    assert response.status_code == 200
+    assert len(days) == 31
+    assert days[0]["day"] == "2024-03-01"
+    assert {d["level"] for d in days} == {"normal"}
+
+
+def test_history_defaults_to_the_last_90_days(client, archive):
+    days = client.get(f"/api/v1/hazards/drought/{DISTRICT}/history").json()["days"]
+
+    assert len(days) == 90
+    assert days[-1]["day"] == YESTERDAY.isoformat()
+
+
+def test_rainfall_history_flags_heavy_rain(client, archive):
+    set_rain(archive, date(2024, 4, 10), date(2024, 4, 10), 60.0)
+
+    response = client.get(
+        f"/api/v1/hazards/rainfall/{DISTRICT}/history",
+        params={"start": "2024-04-09", "end": "2024-04-13"},
+    )
+
+    levels = [
+        (d["day"], d["rain_total_mm"], d["level"]) for d in response.json()["days"]
+    ]
+    assert levels == [
+        ("2024-04-09", 12.0, "normal"),
+        ("2024-04-10", 68.0, "watch"),  # 4 + 4 + 60
+        ("2024-04-11", 68.0, "watch"),
+        ("2024-04-12", 68.0, "watch"),
+        ("2024-04-13", 12.0, "normal"),
+    ]
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"start": "2024-03-10", "end": "2024-03-01"},  # end before start
+        {"start": "2020-01-01", "end": "2024-01-01"},  # more than 366 days
+        {"start": "1990-12-01", "end": "1991-01-31"},  # before the archive
+        {"end": (YESTERDAY + timedelta(days=1)).isoformat()},  # the future
+    ],
+)
+def test_history_rejects_bad_ranges(client, archive, params):
+    response = client.get(f"/api/v1/hazards/drought/{DISTRICT}/history", params=params)
+
+    assert response.status_code == 422
+
+
+def test_unknown_district_is_404(client):
+    assert client.get("/api/v1/hazards/drought/atlantis/history").status_code == 404
 
 
 def test_archive_not_loaded_is_503(client):

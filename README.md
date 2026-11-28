@@ -11,7 +11,7 @@ alembic upgrade head
 python -m app.jobs.load_rain_archive       # once: rain since 1991 (~2 min per district)
 python -m app.jobs.refresh_rainfall        # fetch + store recent rain (run daily)
 uvicorn app.main:app --reload
-curl localhost:8000/api/v1/hazards/rainfall/gasabo
+curl localhost:8000/api/v1/hazards/drought/gasabo
 ```
 
 Full stack in Docker (runs migrations on start):
@@ -38,6 +38,18 @@ are uncalibrated placeholders.
 The last 30 days of rain ranked against the same 30 days in 1991-2020: warning when at
 most 10% of those years were as dry, watch at most 20%. No drought is flagged when a
 normal year gets under 20 mm in that window (dry season). Rule: `specs/drought.md`.
+
+## History (public)
+
+```bash
+curl "localhost:8000/api/v1/hazards/drought/gasabo/history?start=2026-01-01&end=2026-03-31"
+curl "localhost:8000/api/v1/hazards/rainfall/gasabo/history"   # default: last 90 days
+```
+
+Computed from `rain_archive` (daily rain since 1991). `load_rain_archive` fills it once per
+district; after that each request fetches only the new days, so no scheduled job is needed.
+Loading costs ~950 Open-Meteo calls per district (about 8 districts per daily budget);
+re-run the command to continue where it stopped.
 
 ## Open-Meteo usage
 
