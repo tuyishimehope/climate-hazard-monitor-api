@@ -79,7 +79,7 @@ Thresholds come from that river's highest daily flow in each year 1997–2025:
 | 2-year flow (watch) | Median of the yearly peaks | Reached about every other year |
 | 5-year flow (warning) | 80th percentile of the yearly peaks | Reached about one year in five |
 
-Twenty-nine years are too few to estimate a 20-year flow, so the rule stops at 5. The current level uses the ensemble median forecast, fetched at most once a day per district and kept in memory. As a check, Nyarugenge (Nyabarongo) gives a warning from 21 April to 6 May 2020, the time of the Nyabarongo floods. Full rule: [specs/flood.md](specs/flood.md).
+Twenty-nine years are too few to estimate a 20-year flow, so the rule stops at 5. The current level uses the ensemble median forecast, fetched at most once a day per district and kept in memory. As a check, Nyarugenge (Nyabarongo) gives a warning from 21 April to 6 May 2020, the time of the Nyabarongo floods. It misses the 2–3 May 2023 floods in Rubavu: those were flash floods on small, steep rivers, and the model shows no rise there. Full rule: [specs/flood.md](specs/flood.md).
 
 </details>
 
