@@ -15,20 +15,22 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base
 
 
-class RainArchive(Base):
-    """One row = one district, one day of rain from Open-Meteo's archive.
+class DailyArchive(Base):
+    """One row = one district, one variable, one day, copied from Open-Meteo.
 
-    Covers 1991 to yesterday. History and drought baselines are computed from
-    this table, so each day is fetched from Open-Meteo once.
+    Variables: "rain" (mm, since 1991) and "discharge" (river m3/s, since
+    1997). Hazard levels and history are computed from this table, so each
+    day is fetched from Open-Meteo once.
     """
 
-    __tablename__ = "rain_archive"
-    __table_args__ = (UniqueConstraint("district", "day"),)
+    __tablename__ = "daily_archive"
+    __table_args__ = (UniqueConstraint("district", "variable", "day"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     district: Mapped[str] = mapped_column(String(32))
+    variable: Mapped[str] = mapped_column(String(16))
     day: Mapped[date]
-    precipitation_mm: Mapped[float | None] = mapped_column(Float)
+    value: Mapped[float | None] = mapped_column(Float)
 
 
 class ApiCall(Base):

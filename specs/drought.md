@@ -11,10 +11,10 @@
    percentile <= DROUGHT_WARNING_PERCENTILE (10)  -> warning
    percentile <= DROUGHT_WATCH_PERCENTILE (20)    -> watch
    otherwise                                      -> normal
-5. Data: daily rain per district in table rain_archive, from
+5. Data: daily rain per district in table daily_archive (variable 'rain'), from
    https://archive-api.open-meteo.com/v1/archive?latitude=-1.87&longitude=30.13
    &start_date=1991-01-01&end_date=1991-12-31&daily=precipitation_sum&timezone=Africa/Kigali
-   Loaded once (python -m app.jobs.load_rain_archive), then topped up on request.
+   Loaded once (python -m app.jobs.load_archive --series rain), then topped up on request.
    The last 7 days are re-fetched: the archive revises recent days.
 6. Endpoints (public):
    GET /api/v1/hazards/drought/{district}

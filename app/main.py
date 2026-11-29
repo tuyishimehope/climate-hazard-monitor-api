@@ -7,6 +7,7 @@ from app.api.v1.auth_session.router import AUTH_SESSION_ROUTER
 from app.api.v1.auth_tokens.router import AUTH_TOKENS_ROUTER
 from app.api.v1.districts.router import DISTRICTS_ROUTER
 from app.api.v1.drought.router import DROUGHT_ROUTER
+from app.api.v1.flood.router import FLOOD_ROUTER
 from app.api.v1.rainfall.router import RAINFALL_ROUTER
 from app.core.config import settings
 from app.core.docs import register_docs
@@ -21,6 +22,7 @@ register_error_handlers(app)
 app.include_router(AUTH_SESSION_ROUTER)
 app.include_router(RAINFALL_ROUTER)
 app.include_router(DROUGHT_ROUTER)
+app.include_router(FLOOD_ROUTER)
 app.include_router(ADMIN_ROUTER)
 app.include_router(AUTH_TOKENS_ROUTER)
 app.include_router(DISTRICTS_ROUTER)

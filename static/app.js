@@ -22,6 +22,16 @@ const HAZARDS = {
       { label: "Yesterday", value: (r) => mm(r.rain_mm) },
     ],
   },
+  flood: {
+    title: "River flood",
+    fetch: (district) => getJson(`${API}/hazards/flood/${district}`),
+    columns: [
+      { label: "Forecast peak", value: (r) => flow(r.discharge_m3s) },
+      { label: "Peak day", value: (r) => (r.discharge_m3s == null ? "–" : r.day) },
+      { label: "2-year flow", value: (r) => flow(r.watch_m3s) },
+      { label: "5-year flow", value: (r) => flow(r.warning_m3s) },
+    ],
+  },
 };
 
 const el = (id) => document.getElementById(id);
@@ -178,3 +188,4 @@ async function getJson(url) {
 const titleCase = (name) => name.charAt(0).toUpperCase() + name.slice(1);
 const mm = (value) => (value == null ? "–" : `${value.toFixed(1)} mm`);
 const percent = (value) => (value == null ? "–" : `${value}%`);
+const flow = (value) => (value == null ? "–" : `${value.toFixed(1)} m³/s`);

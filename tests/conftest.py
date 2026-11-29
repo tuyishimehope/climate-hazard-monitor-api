@@ -13,8 +13,8 @@ from app.model import models  # noqa: F401
 @pytest.fixture(autouse=True)
 def no_quota_tracking(monkeypatch):
     """The quota check and log use the real database, so tests skip them."""
-    monkeypatch.setattr("app.service.rainfall.client.ensure_budget", lambda w: None)
-    monkeypatch.setattr("app.service.rainfall.client.record_call", lambda **kw: None)
+    monkeypatch.setattr("app.service.open_meteo.ensure_budget", lambda w: None)
+    monkeypatch.setattr("app.service.open_meteo.record_call", lambda **kw: None)
 
 
 @pytest.fixture

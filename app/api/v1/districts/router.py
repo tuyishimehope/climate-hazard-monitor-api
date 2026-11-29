@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-from app.service.rainfall.districts import PROVINCES
+from app.service.districts import PROVINCES
 
 DISTRICTS_ROUTER = APIRouter(prefix="/api/v1/districts", tags=["districts"])
 

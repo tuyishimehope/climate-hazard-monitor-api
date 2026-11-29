@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     POSTGRES_PORT: int = 5432
 
     OPEN_METEO_ARCHIVE_URL: str = "https://archive-api.open-meteo.com/v1/archive"
+    OPEN_METEO_FLOOD_URL: str = "https://flood-api.open-meteo.com/v1/flood"
     RAIN_WATCH_MM: float = 50
     RAIN_WARNING_MM: float = 100
 

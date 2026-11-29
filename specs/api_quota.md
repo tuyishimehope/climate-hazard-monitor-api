@@ -26,11 +26,11 @@
 5. Guard (optional, step 2):
    Before a request, sum today's weight (UTC day).
    If sum + weight > DAILY_BUDGET (default 8,000 = 80% of 10,000) -> refuse.
-   Hazard requests skip the top-up and answer from stored data. load_rain_archive stops.
+   Hazard requests skip the top-up and answer from stored data. load_archive stops.
    Small race between check and insert is accepted.
 
 6. Admin endpoint:
-   GET /api/v1/admin/api-usage?start=2026-11-01&end=2026-11-26&provider=open-meteo&source=archive
+   GET /api/v1/admin/api-usage?start=2026-11-01&end=2026-11-26&provider=open-meteo&source=archive_rain
    Defaults: last 7 days, all providers, all sources. Max range 92 days.
    Response, one row per UTC day (days with no calls included as 0):
      { "day": "2026-11-26", "calls": 41, "weighted_calls": 63.4, "failures": 2,

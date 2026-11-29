@@ -1,4 +1,4 @@
-from app.service.rainfall.districts import DISTRICTS, PROVINCES
+from app.service.districts import DISTRICTS, PROVINCES, RIVER_POINTS
 
 
 def test_all_30_districts_belong_to_exactly_one_province():
@@ -9,9 +9,16 @@ def test_all_30_districts_belong_to_exactly_one_province():
 
 
 def test_every_point_is_inside_rwanda():
-    for lat, lon in DISTRICTS.values():
+    for lat, lon in [*DISTRICTS.values(), *RIVER_POINTS.values()]:
         assert -2.85 < lat < -1.05
         assert 28.85 < lon < 30.9
+
+
+def test_every_district_has_a_river_point_at_a_glofas_cell_centre():
+    assert sorted(RIVER_POINTS) == sorted(DISTRICTS)
+    for lat, lon in RIVER_POINTS.values():  # GloFAS cells are 0.05 deg, centred on .025
+        assert round((lat - 0.025) / 0.05, 6).is_integer()
+        assert round((lon - 0.025) / 0.05, 6).is_integer()
 
 
 def test_districts_endpoint_groups_by_province(client):

@@ -7,6 +7,7 @@ import httpx
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.service.archive import service as archive
 from app.service.drought import rule
 from app.service.drought.schema import (
     DroughtDay,
@@ -14,7 +15,6 @@ from app.service.drought.schema import (
     DroughtReport,
     DroughtStatus,
 )
-from app.service.rain_archive import service as archive
 
 DISCLAIMER = (
     "Not an official warning. Thresholds are uncalibrated. "
@@ -29,8 +29,8 @@ async def get_status(
     client: httpx.AsyncClient | None = None,
 ) -> DroughtStatus:
     day = archive.yesterday(now)
-    data_until = await archive.top_up(session, district, day, client)
-    rain = archive.read(session, district)
+    data_until = await archive.top_up(session, archive.RAIN, district, day, client)
+    rain = archive.read(session, archive.RAIN, district)
     assessment = rule.assess(rain, day, thresholds())
     report = _report(district, data_until)
     return DroughtStatus(**report.model_dump(), **asdict(assessment))
@@ -44,8 +44,10 @@ async def get_history(
     now: datetime,
     client: httpx.AsyncClient | None = None,
 ) -> DroughtHistory:
-    data_until = await archive.top_up(session, district, archive.yesterday(now), client)
-    rain = archive.read(session, district)
+    data_until = await archive.top_up(
+        session, archive.RAIN, district, archive.yesterday(now), client
+    )
+    rain = archive.read(session, archive.RAIN, district)
     t = thresholds()
     days = [
         DroughtDay(**asdict(rule.assess(rain, start + timedelta(days=i), t)))

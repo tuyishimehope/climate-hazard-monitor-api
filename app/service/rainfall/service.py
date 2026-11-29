@@ -7,7 +7,7 @@ import httpx
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.service.rain_archive import service as archive
+from app.service.archive import service as archive
 from app.service.rainfall import risk
 from app.service.rainfall.schema import (
     RainfallDay,
@@ -30,8 +30,8 @@ async def get_status(
     client: httpx.AsyncClient | None = None,
 ) -> RainfallStatus:
     day = archive.yesterday(now)
-    data_until = await archive.top_up(session, district, day, client)
-    rain = archive.read(session, district)
+    data_until = await archive.top_up(session, archive.RAIN, district, day, client)
+    rain = archive.read(session, archive.RAIN, district)
     report = _report(district, data_until)
     return RainfallStatus(**report.model_dump(), **_assess(rain, day).model_dump())
 
@@ -44,8 +44,10 @@ async def get_history(
     now: datetime,
     client: httpx.AsyncClient | None = None,
 ) -> RainfallHistory:
-    data_until = await archive.top_up(session, district, archive.yesterday(now), client)
-    rain = archive.read(session, district)
+    data_until = await archive.top_up(
+        session, archive.RAIN, district, archive.yesterday(now), client
+    )
+    rain = archive.read(session, archive.RAIN, district)
     days = [
         _assess(rain, start + timedelta(days=i)) for i in range((end - start).days + 1)
     ]

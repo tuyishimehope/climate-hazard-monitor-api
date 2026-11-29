@@ -8,8 +8,8 @@ from fastapi import Depends, HTTPException, Path, Query, status
 from sqlalchemy.orm import Session
 
 from app.db.session import get_session
-from app.service.rain_archive.service import ARCHIVE_START, yesterday
-from app.service.rainfall.districts import DISTRICTS
+from app.service.archive.service import ARCHIVE_START, yesterday
+from app.service.districts import DISTRICTS
 
 DEFAULT_HISTORY_DAYS = 90
 MAX_HISTORY_DAYS = 366

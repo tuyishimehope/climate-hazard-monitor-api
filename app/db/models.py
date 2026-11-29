@@ -1,7 +1,7 @@
 from app.db.base import Base
 from app.model.models import (
     ApiCall,
-    RainArchive,
+    DailyArchive,
     RefreshToken,
     User,
     UserSession,
@@ -10,7 +10,7 @@ from app.model.models import (
 __all__ = [
     "ApiCall",
     "Base",
-    "RainArchive",
+    "DailyArchive",
     "RefreshToken",
     "User",
     "UserSession",
