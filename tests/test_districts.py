@@ -13,3 +13,28 @@ def test_every_point_is_inside_rwanda():
         assert -2.85 < lat < -1.05
         assert 28.85 < lon < 30.9
 
+
+def test_districts_endpoint_groups_by_province(client):
+    provinces = client.get("/api/v1/districts").json()
+
+    assert [p["name"] for p in provinces] == [
+        "Kigali",
+        "North",
+        "South",
+        "East",
+        "West",
+    ]
+    assert sum(len(p["districts"]) for p in provinces) == 30
+
+
+def test_home_serves_the_district_page(client):
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert 'id="provinces"' in response.text
+
+
+def test_page_files_are_revalidated_so_deploys_show_up(client):
+    for path in ("/", "/static/app.js", "/static/app.css"):
+        assert client.get(path).headers["cache-control"] == "no-cache"

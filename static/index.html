@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rwanda Hazard Monitor</title>
+    <link rel="stylesheet" href="/static/app.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Rwanda hazard monitor</h1>
+        <p class="lead">Current drought and heavy-rainfall levels by district.</p>
+      </header>
+
+      <form id="query" novalidate>
+        <fieldset class="hazards">
+          <legend>Hazard</legend>
+          <label><input type="radio" name="hazard" value="drought" checked /> Drought</label>
+          <label><input type="radio" name="hazard" value="rainfall" /> Heavy rainfall</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Districts</legend>
+          <div class="toolbar">
+            <button type="button" id="select-all">Select all</button>
+            <button type="button" id="clear-all">Clear</button>
+            <span id="selected-count" class="muted" aria-live="polite"></span>
+          </div>
+          <div id="provinces" class="provinces">
+            <p class="muted">Loading districts…</p>
+          </div>
+        </fieldset>
+
+        <div class="submit-row">
+          <button type="submit" id="show" class="primary">Show levels</button>
+          <p id="form-error" class="error" role="alert" hidden></p>
+        </div>
+      </form>
+
+      <section id="results" aria-live="polite" hidden>
+        <h2 id="results-title"></h2>
+        <p id="rule" class="muted"></p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr id="results-head"></tr></thead>
+            <tbody id="results-body"></tbody>
+          </table>
+        </div>
+        <p id="disclaimer" class="disclaimer"></p>
+      </section>
+    </main>
+  </body>
+</html>

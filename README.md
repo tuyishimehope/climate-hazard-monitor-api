@@ -10,7 +10,7 @@ pip install -e . && pip install --group dev
 alembic upgrade head
 python -m app.jobs.load_rain_archive       # once: rain since 1991 (~12 min per district)
 python -m app.jobs.refresh_rainfall        # fetch + store recent rain (run daily)
-uvicorn app.main:app --reload
+uvicorn app.main:app --reload               # page: http://localhost:8000/
 curl localhost:8000/api/v1/hazards/drought/gasabo
 ```
 
