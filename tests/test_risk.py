@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from app.service.rainfall.risk import Level, classify, rain_total, window_days
+from app.service.rainfall.risk import Level, classify, rain_total, window
 
 
 @pytest.mark.parametrize(
@@ -21,8 +21,8 @@ def test_classify_boundaries(mm, level):
     assert classify(mm, watch_mm=50, warning_mm=100) == level
 
 
-def test_window_is_the_three_days_before_today():
-    assert window_days(date(2026, 11, 25), 3) == [
+def test_window_is_the_days_ending_on_its_last_day():
+    assert window(date(2026, 11, 24), 3) == [
         date(2026, 11, 24),
         date(2026, 11, 23),
         date(2026, 11, 22),
@@ -36,9 +36,9 @@ def test_rain_total_adds_the_window_only():
         date(2026, 11, 22): 1.0,
         date(2026, 11, 21): 999.0,
     }
-    assert rain_total(by_day, window_days(date(2026, 11, 25), 3)) == 16.5
+    assert rain_total(by_day, window(date(2026, 11, 24), 3)) == 16.5
 
 
 def test_missing_day_means_unknown_not_zero():
     by_day = {date(2026, 11, 24): 10.0, date(2026, 11, 23): None}
-    assert rain_total(by_day, window_days(date(2026, 11, 25), 3)) is None
+    assert rain_total(by_day, window(date(2026, 11, 24), 3)) is None

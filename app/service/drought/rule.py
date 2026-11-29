@@ -17,8 +17,9 @@ nothing about drought. When the normal (median) total is below
 import statistics
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date
 
+from app.service.rainfall import risk
 from app.service.rainfall.risk import Level, rain_total
 
 WINDOW_DAYS = 30
@@ -74,7 +75,7 @@ def window_total(rain: Mapping[date, float | None], end: date) -> float | None:
 
 
 def window(end: date) -> list[date]:
-    return [end - timedelta(days=i) for i in range(WINDOW_DAYS)]
+    return risk.window(end, WINDOW_DAYS)
 
 
 def same_day_in(year: int, day: date) -> date:

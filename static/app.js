@@ -16,14 +16,7 @@ const HAZARDS = {
   },
   rainfall: {
     title: "Heavy rainfall",
-    // Yesterday's entry from the history endpoint: the 3 days ending yesterday.
-    fetch: async (district) => {
-      const day = kigaliYesterday();
-      const body = await getJson(
-        `${API}/hazards/rainfall/${district}/history?start=${day}&end=${day}`
-      );
-      return { ...body, ...body.days[0] };
-    },
+    fetch: (district) => getJson(`${API}/hazards/rainfall/${district}`),
     columns: [
       { label: "Last 3 days", value: (r) => mm(r.rain_total_mm) },
       { label: "Yesterday", value: (r) => mm(r.rain_mm) },
@@ -180,14 +173,6 @@ async function getJson(url) {
   if (response.ok) return response.json();
   if (response.status === 503) throw new Error("History not loaded yet");
   throw new Error(`Unavailable (HTTP ${response.status})`);
-}
-
-/** Yesterday in Kigali as YYYY-MM-DD (the en-CA locale formats dates that way). */
-function kigaliYesterday() {
-  const dayMs = 24 * 60 * 60 * 1000;
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Kigali" }).format(
-    Date.now() - dayMs
-  );
 }
 
 const titleCase = (name) => name.charAt(0).toUpperCase() + name.slice(1);

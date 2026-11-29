@@ -1,22 +1,18 @@
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 
 from app.api.deps import DbSession, District, HistoryRange
 from app.service.rainfall import service
-from app.service.rainfall.schema import RainfallHazard, RainfallHistory
+from app.service.rainfall.schema import RainfallHistory, RainfallStatus
 
 RAINFALL_ROUTER = APIRouter(prefix="/api/v1/hazards/rainfall", tags=["rainfall"])
 
 
-@RAINFALL_ROUTER.get("/{district}", response_model=RainfallHazard)
-def get_rainfall_hazard(district: District, session: DbSession) -> RainfallHazard:
-    hazard = service.get_hazard(session, district, datetime.now(UTC))
-    if hazard is None:
-        raise HTTPException(
-            404, "No rainfall data stored yet. Run: python -m app.jobs.refresh_rainfall"
-        )
-    return hazard
+@RAINFALL_ROUTER.get("/{district}", response_model=RainfallStatus)
+async def get_rainfall_status(district: District, session: DbSession) -> RainfallStatus:
+    """Rain of the 3 days ending yesterday."""
+    return await service.get_status(session, district, datetime.now(UTC))
 
 
 @RAINFALL_ROUTER.get("/{district}/history", response_model=RainfallHistory)

@@ -51,6 +51,18 @@ def test_dry_month_in_the_wet_pattern_is_a_drought_warning(client, archive):
     assert "1991-2020" in body["rule"]
 
 
+def test_heavy_rain_in_the_last_three_days_is_a_rainfall_warning(client, archive):
+    set_rain(archive, YESTERDAY, YESTERDAY, 95.0)
+
+    body = client.get(f"/api/v1/hazards/rainfall/{DISTRICT}").json()
+
+    assert body["level"] == "warning"
+    assert body["rain_total_mm"] == 103.0  # 4 + 4 + 95
+    assert body["rain_mm"] == 95.0
+    assert body["day"] == body["data_until"] == YESTERDAY.isoformat()
+    assert body["window_days"] == 3
+
+
 def test_drought_history_has_one_entry_per_day(client, archive):
     response = client.get(
         f"/api/v1/hazards/drought/{DISTRICT}/history",
@@ -110,8 +122,9 @@ def test_unknown_district_is_404(client):
     assert client.get("/api/v1/hazards/drought/atlantis/history").status_code == 404
 
 
-def test_archive_not_loaded_is_503(client):
-    response = client.get(f"/api/v1/hazards/drought/{DISTRICT}")
+@pytest.mark.parametrize("hazard", ["drought", "rainfall"])
+def test_archive_not_loaded_is_503(client, hazard):
+    response = client.get(f"/api/v1/hazards/{hazard}/{DISTRICT}")
 
     assert response.status_code == 503
     assert "load_rain_archive" in response.json()["detail"]

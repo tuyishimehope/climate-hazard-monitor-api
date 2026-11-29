@@ -12,9 +12,9 @@ class Level(StrEnum):
     UNKNOWN = "unknown"  # not enough data to decide
 
 
-def window_days(today: date, n: int) -> list[date]:
-    """The n days before today (yesterday first)."""
-    return [today - timedelta(days=i) for i in range(1, n + 1)]
+def window(end: date, n: int) -> list[date]:
+    """The n days ending on `end`, newest first."""
+    return [end - timedelta(days=i) for i in range(n)]
 
 
 def rain_total(by_day: Mapping[date, float | None], days: list[date]) -> float | None:

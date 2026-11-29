@@ -15,19 +15,6 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base
 
 
-class RainObservation(Base):
-    """One row = one district, one calendar day."""
-
-    __tablename__ = "rain_observations"
-    __table_args__ = (UniqueConstraint("district", "day"),)
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    district: Mapped[str] = mapped_column(index=True)
-    day: Mapped[date]
-    precipitation_mm: Mapped[float | None] = mapped_column(Float)
-    fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-
-
 class RainArchive(Base):
     """One row = one district, one day of rain from Open-Meteo's archive.
 

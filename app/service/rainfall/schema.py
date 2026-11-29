@@ -1,34 +1,28 @@
-from datetime import date, datetime
+from datetime import date
 
 from pydantic import BaseModel, Field
 
 from app.service.rainfall.risk import Level
 
 
-class RainfallHazard(BaseModel):
-    district: str
-    level: Level
-    rain_total_mm: float | None
-    window_start: date
-    window_end: date
-    rule: str
-    data_updated_at: datetime
-    data_outdated: bool
-    disclaimer: str
-
-
 class RainfallDay(BaseModel):
-    day: date
-    rain_mm: float | None
-    rain_total_mm: float | None = Field(
-        description="Rain of the 3 days ending on `day`"
-    )
+    day: date = Field(description="Last day of the 3-day window")
+    rain_mm: float | None = Field(description="Rain on `day`")
+    rain_total_mm: float | None
     level: Level
 
 
-class RainfallHistory(BaseModel):
+class RainfallReport(BaseModel):
     district: str
+    window_days: int
     rule: str
     disclaimer: str
     data_until: date = Field(description="Last day of stored rain data")
+
+
+class RainfallStatus(RainfallReport, RainfallDay):
+    pass
+
+
+class RainfallHistory(RainfallReport):
     days: list[RainfallDay]
