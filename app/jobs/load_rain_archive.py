@@ -6,9 +6,11 @@
 Safe to re-run: it continues from the last stored day. After this, requests
 keep the archive up to date on their own.
 
-One year is one request, which Open-Meteo counts as ~26 calls. Pausing
-between requests stays under its 600 calls/minute limit. A district costs
-~950 calls, so the daily budget covers about 8 districts per day.
+One year is one request, which Open-Meteo counts as ~26 calls. Open-Meteo
+allows 5,000 calls/hour, so pausing 20 s between requests (~4,700/hour)
+stays under it. A district costs ~950 calls and ~12 minutes. The daily
+budget (8,000) covers about 8 districts: when it runs out, the command
+stops; run it again the next day to continue.
 """
 
 import asyncio
@@ -21,7 +23,7 @@ from app.service.quota.service import QuotaExceededError
 from app.service.rain_archive import service as archive
 from app.service.rainfall.districts import DISTRICTS
 
-PAUSE_SECONDS = 3
+PAUSE_SECONDS = 20
 
 log = logging.getLogger("load_rain_archive")
 

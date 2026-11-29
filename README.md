@@ -8,7 +8,7 @@ docker compose up -d --wait db             # Postgres + PostGIS on localhost:543
 python -m venv .venv && source .venv/bin/activate
 pip install -e . && pip install --group dev
 alembic upgrade head
-python -m app.jobs.load_rain_archive       # once: rain since 1991 (~2 min per district)
+python -m app.jobs.load_rain_archive       # once: rain since 1991 (~12 min per district)
 python -m app.jobs.refresh_rainfall        # fetch + store recent rain (run daily)
 uvicorn app.main:app --reload
 curl localhost:8000/api/v1/hazards/drought/gasabo
@@ -49,7 +49,7 @@ curl "localhost:8000/api/v1/hazards/rainfall/gasabo/history"   # default: last 9
 Computed from `rain_archive` (daily rain since 1991). `load_rain_archive` fills it once per
 district; after that each request fetches only the new days, so no scheduled job is needed.
 Loading costs ~950 Open-Meteo calls per district (about 8 districts per daily budget);
-re-run the command to continue where it stopped.
+re-run the command to continue where it stopped. All 30 districts take about 4 days.
 
 ## Open-Meteo usage
 
